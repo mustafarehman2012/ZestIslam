@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZestIslam | Seek Knowledge</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter for English, Amiri for Arabic -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js for Admin Panel -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Markdown Parser for AI Responses -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 15px rgba(16, 185, 129, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Modern Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        body { background-color: #f8fafc; }
+        
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .hero-pattern {
+            background-color: #064e3b;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.1) 0%, transparent 40%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23065f46' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .fade-in { animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Animation for simulated player */
+        @keyframes progress { from { width: 0%; } to { width: 100%; } }
+        .playing .progress-bar-fill { animation: progress 30s linear forwards; }
+        
+        /* AI Chat Widget */
+        .chat-bubble { position: relative; max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 0.9rem; line-height: 1.4; margin-bottom: 8px; }
+        .chat-bubble.user { background-color: #059669; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .chat-bubble.ai { background-color: #f1f5f9; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid #e2e8f0; }
+        .typing-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: #94a3b8; margin: 0 1px; animation: bounce 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body class="text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-6 right-6 z-[60] transform transition-all duration-300 translate-x-full opacity-0 pointer-events-none">
+        <div class="bg-gray-900/90 backdrop-blur text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 pointer-events-auto border border-white/10">
+            <div class="bg-emerald-500 rounded-full p-1"><i data-lucide="check" class="w-4 h-4 text-white"></i></div>
+            <span id="toast-message" class="font-medium">Notification</span>
+        </div>
+    </div>
+
+    <!-- AI Chat Widget (Hidden by default) -->
+    <div id="ai-tutor-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-none">
+        <!-- Chat Window -->
+        <div id="ai-chat-window" class="bg-white w-80 md:w-96 h-[500px] rounded-2xl shadow-2xl border border-slate-200 mb-4 flex flex-col overflow-hidden transition-all duration-300 transform translate-y-10 opacity-0 pointer-events-auto hidden">
+            <div class="bg-emerald-600 p-4 flex justify-between items-center text-white">
+                <div class="flex items-center gap-2">
+                    <div class="bg-white/20 p-1.5 rounded-lg"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                    <div>
+                        <h3 class="font-bold text-sm">Zest AI Tutor</h3>
+                        <p class="text-[10px] text-emerald-100 opacity-90">Powered by Gemini</p>
+                    </div>
+                </div>
+                <button onclick="toggleAIChat()" class="hover:bg-white/10 p-1 rounded transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="ai-chat-messages" class="flex-1 p-4 overflow-y-auto flex flex-col gap-2 bg-slate-50/50">
+                <div class="chat-bubble ai">
+                    Assalamu Alaikum! I am your AI tutor. How can I assist you with your Islamic studies today?
+                </div>
+            </div>
+            <div class="p-3 bg-white border-t border-slate-100">
+                <form onsubmit="handleAIChatSubmit(event)" class="flex gap-2">
+                    <input type="text" id="ai-chat-input" class="flex-1 bg-slate-100 border-0 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="Ask a question...">
+                    <button type="submit" class="bg-emerald-600 text-white p-2.5 rounded-lg hover:bg-emerald-700 transition"><i data-lucide="send" class="w-4 h-4"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toggle Button -->
+        <button onclick="toggleAIChat()" class="bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-full shadow-lg shadow-emerald-500/30 transition transform hover:scale-105 pointer-events-auto flex items-center justify-center group">
+            <i data-lucide="message-circle" class="w-6 h-6 group-hover:hidden"></i>
+            <i data-lucide="sparkles" class="w-6 h-6 hidden group-hover:block"></i>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass-nav sticky top-0 z-50 transition-all duration-300" id="main-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo -->
+                <div class="flex items-center cursor-pointer group" onclick="router('home')">
+                    <div class="bg-gradient-to-br from-emerald-600 to-emerald-800 p-2.5 rounded-xl mr-3 shadow-lg group-hover:shadow-emerald-500/30 transition duration-300">
+                        <i data-lucide="book-open" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-2xl font-bold text-slate-900 tracking-tight leading-none">Zest<span class="text-emerald-600">Islam</span></span>
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-slate-500 font-medium mt-0.5">Academy</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <button onclick="router('home')" class="nav-link px-4 py-2 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/50 font-medium transition">Home</button>
+                    <button onclick="router('courses')" class="nav-link px-4 py-2 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/50 font-medium transition">Courses</button>
+                    <button onclick="router('resources')" class="nav-link px-4 py-2 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/50 font-medium transition">Resources</button>
+                    <button onclick="router('prayer')" class="nav-link px-4 py-2 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/50 font-medium transition">Prayer Times</button>
+                    
+                    <div class="w-px h-6 bg-slate-200 mx-4"></div>
+                    
+                    <!-- Auth Container -->
+                    <div id="auth-container-desktop">
+                        <button onclick="router('login')" class="bg-slate-900 text-white px-6 py-2.5 rounded-full font-medium hover:bg-slate-800 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0">
+                            Sign In
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="flex items-center md:hidden">
+                    <button onclick="toggleMobileMenu()" class="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-100 absolute w-full left-0 top-20 shadow-xl z-40">
+            <div class="px-4 py-6 space-y-2">
+                <button onclick="router('home')" class="block w-full text-left px-4 py-3 rounded-lg text-slate-700 hover:bg-slate-50 font-medium">Home</button>
+                <button onclick="router('courses')" class="block w-full text-left px-4 py-3 rounded-lg text-slate-700 hover:bg-slate-50 font-medium">Courses</button>
+                <button onclick="router('resources')" class="block w-full text-left px-4 py-3 rounded-lg text-slate-700 hover:bg-slate-50 font-medium">Resources</button>
+                <button onclick="router('prayer')" class="block w-full text-left px-4 py-3 rounded-lg text-slate-700 hover:bg-slate-50 font-medium">Prayer Times</button>
+                <div id="auth-container-mobile" class="pt-4 border-t border-slate-100 mt-4">
+                    <button onclick="router('login')" class="block w-full text-center px-4 py-3 bg-emerald-600 text-white rounded-lg font-bold shadow-md">Sign In</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="app-content" class="flex-grow flex flex-col w-full relative">
+        <!-- Content injected via JS -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 pt-16 pb-8" id="main-footer">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-emerald-500/20 p-2 rounded-lg mr-3">
+                            <i data-lucide="book-open" class="w-6 h-6 text-emerald-400"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-white">ZestIslam</span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed max-w-sm">
+                        Authentic Islamic education bridging tradition with modern technology. Accessible to everyone, everywhere.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white mb-6">Platform</h3>
+                    <ul class="space-y-4 text-sm">
+                        <li><a href="#" onclick="router('courses')" class="hover:text-emerald-400 transition flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i> Courses</a></li>
+                        <li><a href="#" onclick="router('resources')" class="hover:text-emerald-400 transition flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i> Library</a></li>
+                        <li><a href="#" onclick="router('about')" class="hover:text-emerald-400 transition flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i> About Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white mb-6">Connect</h3>
+                    <ul class="space-y-4 text-sm">
+                        <li class="flex items-center gap-3"><i data-lucide="mail" class="w-4 h-4 text-emerald-500"></i> info@zestislam.com</li>
+                        <li class="flex items-center gap-3"><i data-lucide="map-pin" class="w-4 h-4 text-emerald-500"></i> Aligarh, India</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-slate-500">
+                <p>&copy; 2024 ZestIslam Academy. All rights reserved.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TEMPLATES -->
+    
+    <!-- HOME PAGE -->
+    <template id="tpl-home">
+        <div class="hero-pattern relative text-white overflow-hidden min-h-[600px] flex items-center">
+            <div class="absolute inset-0 bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-900/90"></div>
+            <div class="absolute top-20 right-20 w-72 h-72 bg-emerald-500/20 rounded-full blur-[100px]"></div>
+            <div class="absolute bottom-0 left-0 w-96 h-96 bg-gold-500/10 rounded-full blur-[120px]"></div>
+
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/2 space-y-8 fade-in">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-800/50 border border-emerald-700/50 text-emerald-200 text-xs font-medium uppercase tracking-wider backdrop-blur-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> New Courses Available
+                    </div>
+                    <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight tracking-tight">
+                        Seek Knowledge <br/>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 to-gold-500">For Eternity</span>
+                    </h1>
+                    <p class="text-lg text-emerald-100/80 max-w-xl leading-relaxed">
+                        Master the Quran, History, and Fiqh with our structured, expert-led courses designed for the modern seeker.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                        <button onclick="router('courses')" class="bg-gold-500 text-emerald-950 hover:bg-gold-400 px-8 py-4 rounded-xl font-bold shadow-glow transition transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                            Explore Catalog <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="router('resources')" class="px-8 py-4 rounded-xl font-bold text-white border border-white/20 hover:bg-white/10 transition backdrop-blur-sm">
+                            Free Resources
+                        </button>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center fade-in delay-100 relative">
+                    <div class="relative z-10 rounded-2xl overflow-hidden shadow-2xl border-4 border-white/10 transform rotate-3 hover:rotate-0 transition duration-700 w-full max-w-md">
+                        <img src="https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Quran Reading" class="w-full h-auto object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <p class="font-arabic text-2xl">اقra</p>
+                            <p class="text-sm opacity-80">Start your journey today</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white py-20 relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Daily Wisdom</h2>
+                    <div class="h-1 w-20 bg-emerald-500 mx-auto rounded-full"></div>
+                </div>
+                
+                <div class="bg-emerald-50/50 rounded-3xl p-10 md:p-14 text-center border border-emerald-100 relative">
+                    <i data-lucide="quote" class="absolute top-8 left-8 w-12 h-12 text-emerald-200 opacity-50"></i>
+                    <p class="text-2xl md:text-3xl font-serif italic text-slate-700 leading-relaxed mb-6" id="hadith-text"></p>
+                    <p class="text-sm font-bold text-emerald-600 uppercase tracking-widest" id="hadith-narrator"></p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- COURSES CATALOG PAGE -->
+    <template id="tpl-courses">
+        <div class="bg-slate-50 py-16 fade-in min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                    <div>
+                        <h2 class="text-4xl font-bold text-slate-900 mb-2">Available Courses</h2>
+                        <p class="text-slate-500">Expand your knowledge with our structured curriculum.</p>
+                    </div>
+                    <div class="flex p-1 bg-white rounded-xl shadow-sm border border-slate-200">
+                        <button onclick="filterCourses('all')" class="filter-btn active px-4 py-2 rounded-lg text-sm font-medium transition duration-200 bg-slate-100 text-slate-900">All</button>
+                        <button onclick="filterCourses('quran')" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 transition duration-200">Quran</button>
+                        <button onclick="filterCourses('fiqh')" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 transition duration-200">Fiqh</button>
+                        <button onclick="filterCourses('history')" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 transition duration-200">History</button>
+                    </div>
+                </div>
+                <div id="course-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- COURSE DETAIL PAGE -->
+    <template id="tpl-course-detail">
+        <div class="bg-white fade-in min-h-screen">
+            <!-- Course Header -->
+            <div class="bg-slate-900 text-white relative py-20 overflow-hidden">
+                <img id="detail-bg-img" src="" class="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent"></div>
+                
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <button onclick="router('courses')" class="mb-6 flex items-center text-slate-400 hover:text-white transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Back to Courses
+                    </button>
+                    <div class="flex flex-col md:flex-row gap-10">
+                        <div class="flex-1">
+                            <span id="detail-category" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider mb-4 inline-block">Category</span>
+                            <h1 id="detail-title" class="text-4xl md:text-5xl font-bold mb-4">Course Title</h1>
+                            <div class="flex flex-wrap gap-6 text-sm text-slate-300 mb-8">
+                                <span class="flex items-center"><i data-lucide="user" class="w-4 h-4 mr-2 text-emerald-500"></i> <span id="detail-instructor">Name</span></span>
+                                <span class="flex items-center"><i data-lucide="bar-chart" class="w-4 h-4 mr-2 text-emerald-500"></i> <span id="detail-level">Level</span></span>
+                                <span class="flex items-center"><i data-lucide="clock" class="w-4 h-4 mr-2 text-emerald-500"></i> <span id="detail-duration">Duration</span></span>
+                            </div>
+                            <div id="detail-actions">
+                                <!-- Enrolled/Enroll Button -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Syllabus Section -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                    <div class="lg:col-span-2">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-6">Course Curriculum</h2>
+                        <div id="course-syllabus" class="space-y-6">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+                    <div class="space-y-8">
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                            <h3 class="font-bold text-slate-900 mb-4">What you'll learn</h3>
+                            <ul class="space-y-3 text-sm text-slate-600">
+                                <li class="flex items-start"><i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 mr-3 shrink-0"></i> Authentic Sources</li>
+                                <li class="flex items-start"><i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 mr-3 shrink-0"></i> Structured Modules</li>
+                                <li class="flex items-start"><i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 mr-3 shrink-0"></i> Certification</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- RESOURCES PAGE -->
+    <template id="tpl-resources">
+        <div class="bg-slate-50 py-16 fade-in min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center mb-10">
+                    <div>
+                        <h2 class="text-4xl font-bold text-slate-900 mb-2">Knowledge Library</h2>
+                        <p class="text-slate-500">Curated authentic texts, audio series, and materials.</p>
+                    </div>
+                </div>
+                
+                <!-- Breadcrumbs -->
+                <div class="flex items-center gap-2 text-sm text-slate-500 mb-8 bg-white p-3 rounded-xl border border-slate-200 shadow-sm w-fit" id="resource-breadcrumbs">
+                    <!-- Filled by JS -->
+                </div>
+
+                <div id="user-resources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- PRAYER TIMES -->
+    <template id="tpl-prayer">
+        <div class="py-16 bg-slate-50 fade-in min-h-screen flex items-center justify-center">
+            <div class="max-w-md w-full px-4">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-slate-900">Prayer Times</h2>
+                    <p class="text-slate-500">London, UK (Demo)</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                    <div class="bg-emerald-600 p-6 text-white text-center">
+                        <p class="text-emerald-100 text-sm uppercase tracking-widest font-semibold">Next Prayer</p>
+                        <h3 class="text-4xl font-bold mt-2">Asr</h3>
+                        <p class="mt-1 opacity-80">in 2 hours 15 mins</p>
+                    </div>
+                    <div class="divide-y divide-slate-100" id="prayer-list">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- PROFILE PAGE -->
+    <template id="tpl-profile">
+        <div class="bg-slate-50 min-h-screen pb-16 fade-in">
+            <div class="h-64 bg-emerald-900 hero-pattern relative">
+                <div class="absolute inset-0 bg-gradient-to-t from-emerald-900 to-transparent"></div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10">
+                <!-- Header -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-8 mb-8 flex flex-col md:flex-row items-center md:items-end gap-8">
+                    <div class="w-32 h-32 rounded-full border-4 border-white shadow-xl overflow-hidden bg-slate-200">
+                        <img id="profile-img" src="" class="w-full h-full object-cover">
+                    </div>
+                    
+                    <div class="flex-1 text-center md:text-left mb-2">
+                        <h1 class="text-4xl font-bold text-slate-900 mb-1" id="profile-name"></h1>
+                        <p class="text-slate-500 mb-4" id="profile-email"></p>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wide" id="profile-role">Student</span>
+                    </div>
+                    
+                    <button onclick="handleLogout()" class="px-6 py-2.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-bold transition flex items-center gap-2 mb-2">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                    </button>
+                </div>
+
+                <!-- Stats & Courses -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Enrolled Courses -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <h2 class="text-2xl font-bold text-slate-900">My Learning</h2>
+                        <div id="enrolled-list" class="grid grid-cols-1 gap-4">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Sidebar Stats -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                            <h3 class="font-bold text-slate-900 mb-4">Progress Overview</h3>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-slate-500 text-sm">Courses Completed</span>
+                                <span class="font-bold text-slate-900">0</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 text-sm">Hours Learned</span>
+                                <span class="font-bold text-slate-900">12.5</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- AUTH PAGES -->
+    <template id="tpl-login">
+        <div class="min-h-screen flex items-center justify-center bg-slate-50 px-4 fade-in">
+            <div class="max-w-md w-full bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+                <div class="p-8 text-center border-b border-slate-50">
+                    <div class="bg-emerald-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-600">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Welcome Back</h2>
+                    <p class="text-slate-500 text-sm mt-1">Access your learning dashboard</p>
+                </div>
+                <div class="p-8 pt-6">
+                    <form onsubmit="handleLogin(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
+                            <input type="email" id="login-email" required class="block w-full border-slate-300 rounded-lg shadow-sm focus:ring-emerald-500 focus:border-emerald-500 p-3 bg-slate-50" placeholder="admin@zestislam.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+                            <input type="password" required class="block w-full border-slate-300 rounded-lg shadow-sm focus:ring-emerald-500 focus:border-emerald-500 p-3 bg-slate-50" placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="w-full bg-slate-900 text-white py-3.5 rounded-xl font-bold hover:bg-slate-800 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">Sign In</button>
+                    </form>
+                    <div class="mt-6 text-center">
+                         <p class="text-sm text-slate-600">Don't have an account? <button onclick="router('signup')" class="text-emerald-600 font-bold hover:underline">Sign Up</button></p>
+                    </div>
+                    <div class="mt-6 p-4 bg-slate-50 rounded-lg text-xs text-slate-500 border border-slate-100">
+                        <p class="font-semibold mb-1">Demo Credentials:</p>
+                        <div class="flex justify-between">
+                            <span>Admin: admin@zestislam.com</span>
+                            <span>Student: ali@test.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- SIGNUP PAGE -->
+    <template id="tpl-signup">
+        <div class="min-h-screen flex items-center justify-center bg-slate-50 px-4 fade-in">
+            <div class="max-w-md w-full bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+                <div class="p-8 text-center border-b border-slate-50">
+                    <div class="bg-emerald-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-600">
+                        <i data-lucide="user-plus" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Create Account</h2>
+                    <p class="text-slate-500 text-sm mt-1">Join our community of learners</p>
+                </div>
+                <div class="p-8 pt-6">
+                    <form onsubmit="handleSignup(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
+                            <input type="text" id="signup-name" required class="block w-full border-slate-300 rounded-lg shadow-sm focus:ring-emerald-500 focus:border-emerald-500 p-3 bg-slate-50" placeholder="John Doe">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
+                            <input type="email" id="signup-email" required class="block w-full border-slate-300 rounded-lg shadow-sm focus:ring-emerald-500 focus:border-emerald-500 p-3 bg-slate-50" placeholder="you@example.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+                            <input type="password" required class="block w-full border-slate-300 rounded-lg shadow-sm focus:ring-emerald-500 focus:border-emerald-500 p-3 bg-slate-50" placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 text-white py-3.5 rounded-xl font-bold hover:bg-emerald-700 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">Sign Up</button>
+                    </form>
+                    <div class="mt-6 text-center">
+                         <p class="text-sm text-slate-600">Already have an account? <button onclick="router('login')" class="text-emerald-600 font-bold hover:underline">Sign In</button></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- ADMIN PANEL -->
+    <template id="tpl-admin">
+        <div class="flex h-screen bg-slate-100 fade-in overflow-hidden font-sans">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-slate-900 text-slate-300 hidden md:flex flex-col flex-shrink-0 border-r border-slate-800">
+                <div class="h-16 flex items-center px-6 border-b border-slate-800">
+                    <span class="font-bold text-lg text-white tracking-tight">Zest Admin</span>
+                </div>
+                <nav class="flex-1 px-3 py-6 space-y-1">
+                    <button onclick="switchAdminTab('dashboard')" class="admin-tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition" data-tab="dashboard">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i> <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchAdminTab('users')" class="admin-tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition" data-tab="users">
+                        <i data-lucide="users" class="w-5 h-5"></i> <span>Users</span>
+                    </button>
+                    <button onclick="switchAdminTab('courses')" class="admin-tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition" data-tab="courses">
+                        <i data-lucide="book-open" class="w-5 h-5"></i> <span>Courses</span>
+                    </button>
+                    <button onclick="switchAdminTab('resources')" class="admin-tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition" data-tab="resources">
+                        <i data-lucide="folder-open" class="w-5 h-5"></i> <span>Resources</span>
+                    </button>
+                </nav>
+                <div class="p-4 border-t border-slate-800 space-y-3">
+                    <button onclick="router('home')" class="flex items-center text-sm hover:text-white transition w-full"><i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Exit Panel</button>
+                    <button onclick="handleLogout()" class="flex items-center text-sm text-red-400 hover:text-red-300 transition w-full"><i data-lucide="log-out" class="w-4 h-4 mr-2"></i> Sign Out</button>
+                </div>
+            </aside>
+
+            <!-- Main Admin Content -->
+            <div class="flex-1 flex flex-col h-screen overflow-hidden">
+                <!-- Mobile Header -->
+                <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 md:hidden z-10">
+                    <span class="font-bold text-slate-800">Admin</span>
+                    <div class="flex gap-4">
+                        <button onclick="router('home')" class="text-slate-500"><i data-lucide="arrow-left"></i></button>
+                        <button onclick="handleLogout()" class="text-red-500"><i data-lucide="log-out"></i></button>
+                    </div>
+                </header>
+
+                <main class="flex-1 overflow-auto p-8 bg-slate-50/50">
+                    <!-- Dashboard -->
+                    <div id="admin-view-dashboard" class="space-y-8 max-w-6xl mx-auto">
+                        <h1 class="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Users</p>
+                                <p class="text-3xl font-bold text-slate-900 mt-2" id="stat-students">0</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Active Courses</p>
+                                <p class="text-3xl font-bold text-emerald-600 mt-2" id="stat-courses">0</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Library Items</p>
+                                <p class="text-3xl font-bold text-blue-600 mt-2" id="stat-resources">0</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Revenue</p>
+                                <p class="text-3xl font-bold text-gold-500 mt-2">$12.4k</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 h-80">
+                                <canvas id="chart-growth"></canvas>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 h-80">
+                                <canvas id="chart-categories"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Courses Management -->
+                    <div id="admin-view-courses" class="hidden space-y-6 max-w-6xl mx-auto">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-slate-900">Courses</h2>
+                            <button onclick="openCourseModal()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 shadow-lg shadow-emerald-500/30 flex items-center gap-2">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Create Course
+                            </button>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                            <table class="w-full text-left text-sm text-slate-600">
+                                <thead class="bg-slate-50 text-slate-900 font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-4">Title</th>
+                                        <th class="p-4">Instructor</th>
+                                        <th class="p-4">Modules</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-course-list" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Resources Management -->
+                    <div id="admin-view-resources" class="hidden space-y-6 max-w-6xl mx-auto">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-slate-900">Resources Library</h2>
+                            <div class="flex gap-2">
+                                <button onclick="openFolderModal()" class="bg-slate-100 text-slate-600 px-4 py-2 rounded-lg font-medium hover:bg-slate-200 flex items-center gap-2">
+                                    <i data-lucide="folder-plus" class="w-4 h-4"></i> New Folder
+                                </button>
+                                <button onclick="openResourceModal()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 shadow-lg shadow-emerald-500/30 flex items-center gap-2">
+                                    <i data-lucide="upload" class="w-4 h-4"></i> Upload Resource
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                            <table class="w-full text-left text-sm text-slate-600">
+                                <thead class="bg-slate-50 text-slate-900 font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-4">Name</th>
+                                        <th class="p-4">Type</th>
+                                        <th class="p-4">Location</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-resource-list" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Users View -->
+                    <div id="admin-view-users" class="hidden space-y-6 max-w-6xl mx-auto">
+                        <h2 class="text-2xl font-bold text-slate-900">User Management</h2>
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                            <table class="w-full text-left text-sm text-slate-600">
+                                <thead class="bg-slate-50 text-slate-900 font-semibold border-b border-slate-200">
+                                    <tr><th class="p-4">User</th><th class="p-4">Role</th><th class="p-4">Status</th><th class="p-4 text-right">Actions</th></tr>
+                                </thead>
+                                <tbody id="admin-users-list" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </template>
+
+    <!-- ADMIN MODALS -->
+    
+    <!-- Course Modal with AI -->
+    <div id="course-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-sm items-center justify-center modal p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50 sticky top-0 z-10">
+                <h3 class="font-bold text-xl text-slate-900" id="modal-title">Course Editor</h3>
+                <button onclick="closeCourseModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+            </div>
+            <form onsubmit="handleSaveCourse(event)" class="p-6 space-y-6">
+                <input type="hidden" id="course-id">
+                
+                <!-- Basic Info -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-2">
+                        <label class="label-text">Course Title</label>
+                        <input type="text" id="course-title" required class="input-field" placeholder="e.g. Advanced Tajweed">
+                    </div>
+                    <div>
+                        <label class="label-text">Category</label>
+                        <select id="course-category" class="input-field">
+                            <option value="quran">Quran</option>
+                            <option value="fiqh">Fiqh</option>
+                            <option value="history">History</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label-text">Level</label>
+                        <input type="text" id="course-level" placeholder="Beginner" class="input-field">
+                    </div>
+                    <div>
+                        <label class="label-text">Instructor</label>
+                        <input type="text" id="course-instructor" required class="input-field">
+                    </div>
+                    <div>
+                        <label class="label-text">Image URL</label>
+                        <input type="url" id="course-image" placeholder="https://..." class="input-field">
+                    </div>
+                </div>
+
+                <!-- Syllabus / Module Builder with AI -->
+                <div class="border-t border-slate-100 pt-6">
+                    <div class="flex justify-between items-center mb-4 bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-white p-2 rounded-full text-emerald-600"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">AI Curriculum Builder</h4>
+                                <p class="text-xs text-slate-500">Auto-generate modules & lessons based on title</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="generateAICurriculum()" id="ai-generate-btn" class="text-xs text-white bg-emerald-600 px-4 py-2 rounded-lg font-bold hover:bg-emerald-700 shadow-md transition flex items-center gap-2">
+                            <span>Generate Curriculum</span> <i data-lucide="wand-2" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-bold text-slate-800">Modules</h4>
+                        <button type="button" onclick="addModuleField()" class="text-sm text-white bg-slate-900 px-3 py-1.5 rounded-lg font-bold hover:bg-slate-700 shadow-md">+ Add Module</button>
+                    </div>
+                    <div id="module-list" class="space-y-4">
+                        <!-- Module blocks injected here -->
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeCourseModal()" class="px-5 py-2.5 text-slate-600 hover:bg-slate-100 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700">Save Course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resource Upload Modal -->
+    <div id="resource-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-sm items-center justify-center modal p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-xl text-slate-900" id="resource-modal-title">Upload Resource</h3>
+                <button onclick="closeResourceModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+            </div>
+            <form onsubmit="handleSaveResource(event)" class="p-6 space-y-4">
+                <input type="hidden" id="resource-id">
+                <div>
+                    <label class="label-text">Title</label>
+                    <input type="text" id="resource-title" required class="input-field">
+                </div>
+                <div>
+                    <label class="label-text">Location (Folder)</label>
+                    <select id="resource-parent" class="input-field">
+                        <option value="root">/ (Root)</option>
+                        <!-- Options filled by JS -->
+                    </select>
+                </div>
+                <div>
+                    <label class="label-text">Type</label>
+                    <select id="resource-type" class="input-field">
+                        <option value="PDF">PDF Document</option>
+                        <option value="Audio">Audio File</option>
+                        <option value="Video">Video File</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="label-text">Description</label>
+                    <textarea id="resource-desc" rows="2" class="input-field"></textarea>
+                </div>
+                
+                <!-- File Upload Simulation -->
+                <div onclick="triggerFileUpload()" class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:bg-slate-50 transition cursor-pointer group">
+                    <i data-lucide="cloud-upload" class="w-8 h-8 text-slate-400 mx-auto mb-2 group-hover:text-emerald-500"></i>
+                    <p class="text-sm text-slate-500" id="file-upload-text">Click to browse or drag file here</p>
+                    <input type="file" class="hidden" id="file-input" onchange="handleFileSelect(this)">
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 mt-2">Save Resource</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Folder Modal (New) -->
+    <div id="folder-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-sm items-center justify-center modal p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-xl text-slate-900" id="folder-modal-title">Create Folder</h3>
+                <button onclick="closeFolderModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+            </div>
+            <form onsubmit="handleSaveFolder(event)" class="p-6 space-y-4">
+                <input type="hidden" id="folder-id">
+                <div>
+                    <label class="label-text">Folder Name</label>
+                    <input type="text" id="folder-name" required class="input-field" placeholder="e.g. Fiqh Books">
+                </div>
+                
+                <div class="border-t border-slate-100 pt-4 mt-2">
+                    <h4 class="font-bold text-slate-700 mb-2 text-sm">Batch Upload Files</h4>
+                    <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:bg-slate-50 transition cursor-pointer group relative">
+                        <i data-lucide="files" class="w-8 h-8 text-slate-400 mx-auto mb-2 group-hover:text-emerald-500"></i>
+                        <p class="text-sm text-slate-500">Drag & drop files here to upload to this folder</p>
+                        <input type="file" multiple class="absolute inset-0 opacity-0 cursor-pointer" id="folder-files-input" onchange="handleFolderFileSelect(this)">
+                    </div>
+                    
+                    <div id="folder-upload-preview" class="mt-4 space-y-2 max-h-64 overflow-y-auto">
+                        <!-- Dynamic file list injected here -->
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeFolderModal()" class="px-5 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-6 py-2 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700">Save Folder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Edit Modal -->
+    <div id="user-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-sm items-center justify-center modal p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-xl text-slate-900">Edit User</h3>
+                <button onclick="closeUserModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+            </div>
+            <form onsubmit="handleSaveUser(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-user-id">
+                <div>
+                    <label class="label-text">Full Name</label>
+                    <input type="text" id="edit-user-name" required class="input-field">
+                </div>
+                <div>
+                    <label class="label-text">Email Address</label>
+                    <input type="email" id="edit-user-email" required class="input-field">
+                </div>
+                <div>
+                    <label class="label-text">Role</label>
+                    <select id="edit-user-role" class="input-field">
+                        <option value="student">Student</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="edit-user-blocked" class="w-4 h-4 text-emerald-600 rounded">
+                    <label for="edit-user-blocked" class="text-sm text-slate-700 font-medium">Block Account</label>
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeUserModal()" class="px-5 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-6 py-2 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700">Update User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resource Viewer Modal -->
+    <div id="resource-viewer-modal" class="hidden fixed inset-0 z-[100] bg-black/90 backdrop-blur-md items-center justify-center modal p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden relative">
+            <!-- Header -->
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center shrink-0">
+                <h3 class="font-bold text-lg flex items-center gap-2" id="viewer-title">
+                    <i data-lucide="file-text" class="w-5 h-5 text-emerald-400"></i> Resource Viewer
+                </h3>
+                <div class="flex items-center gap-3">
+                    <button id="viewer-download-btn" class="text-sm bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg flex items-center gap-2 transition text-white" onclick="showToast('Downloading...')">
+                        <i data-lucide="download" class="w-4 h-4"></i> Download
+                    </button>
+                    <button onclick="closeResourceViewer()" class="p-2 hover:bg-white/20 rounded-full transition"><i data-lucide="x" class="w-5 h-5 text-white"></i></button>
+                </div>
+            </div>
+            
+            <!-- Content Container -->
+            <div id="viewer-content" class="flex-1 bg-slate-100 flex items-center justify-center p-4">
+                <!-- Injected content goes here -->
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .input-field {
+            width: 100%; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 0.75rem; font-size: 0.95rem; background-color: #f8fafc; transition: all 0.2s;
+        }
+        .input-field:focus { outline: none; border-color: #10b981; background-color: #fff; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+        .label-text { display: block; font-size: 0.875rem; font-weight: 500; color: #475569; margin-bottom: 0.375rem; }
+    </style>
+
+    <script>
+        const apiKey = ""; // API Key injected by environment
+
+        // --- GEMINI API HELPER ---
+        async function callGeminiAPI(prompt, systemInstruction = "", responseSchema = null) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            // Add response schema for structured output
+            if (responseSchema) {
+                payload.generationConfig = {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema
+                };
+            }
+
+            // Exponential backoff logic
+            const delays = [1000, 2000, 4000];
+            for (let i = 0; i < delays.length + 1; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "I apologize, I couldn't process that.";
+                } catch (error) {
+                    if (i === delays.length) {
+                        console.error("Gemini API Error:", error);
+                        return "Sorry, the AI service is currently unavailable. Please try again later.";
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        // --- DATA STORE ---
+        let users = [
+            { id: 1, name: "Admin User", email: "admin@zestislam.com", role: "admin", blocked: false, image: "https://ui-avatars.com/api/?name=Admin&background=0f172a&color=fff", enrolled: [] },
+            { id: 2, name: "Ali Ahmed", email: "ali@test.com", role: "student", blocked: false, image: "https://ui-avatars.com/api/?name=Ali+Ahmed&background=10b981&color=fff", enrolled: [1] }
+        ];
+
+        let courses = [
+            { 
+                id: 1, 
+                title: "Tajweed Essentials", 
+                category: "quran", 
+                instructor: "Sheikh Ahmed", 
+                level: "Beginner", 
+                duration: "8 Weeks", 
+                image: "https://images.unsplash.com/photo-1599824426027-e43597d3969a?auto=format&fit=crop&q=80&w=600", 
+                students: 1205,
+                modules: [
+                    { 
+                        title: "Module 1: Introduction", 
+                        lessons: [{ title: "What is Tajweed?", file: "intro_slides.pdf" }, { title: "Letters & Sounds", file: "video_1.mp4" }] 
+                    },
+                    {
+                        title: "Module 2: Throat Letters",
+                        lessons: [{ title: "Heavy Letters", file: "video_2.mp4" }]
+                    }
+                ]
+            },
+            { 
+                id: 2, 
+                title: "Seerah of Prophet (PBUH)", 
+                category: "history", 
+                instructor: "Dr. Bilal", 
+                level: "All Levels", 
+                duration: "12 Weeks", 
+                image: "https://images.unsplash.com/photo-1545239351-ef35f43d514b?auto=format&fit=crop&q=80&w=600", 
+                students: 3200,
+                modules: [
+                    { title: "Week 1: Pre-Islamic Arabia", lessons: [{ title: "Geography & Culture", file: "map.jpg" }] }
+                ] 
+            }
+        ];
+
+        // Updated Resource Structure: Folders & Files
+        let resources = [
+            { id: 100, title: "Hadith Collections", type: "folder", parentId: null },
+            { id: 101, title: "Seerah Audio", type: "folder", parentId: null },
+            { id: 1, title: "40 Hadith Nawawi", type: "PDF", desc: "Complete collection with commentary.", parentId: 100 },
+            { id: 2, title: "Meccan Period (Part 1)", type: "Audio", desc: "Lecture on the early days.", parentId: 101 },
+            { id: 3, title: "Ramadan Planner", type: "PDF", desc: "Daily checklist.", parentId: null }
+        ];
+
+        let currentUser = null; 
+        let tempFile = null;
+        let currentFolderId = null; // For user navigation
+        let tempFolderFiles = []; // Store batch upload files
+
+        // --- ROUTER ---
+        function router(route, param = null) {
+            const contentDiv = document.getElementById('app-content');
+            window.scrollTo(0, 0);
+            
+            document.getElementById('mobile-menu').classList.add('hidden');
+            
+            // Handle Navigation Visibility
+            const nav = document.getElementById('main-nav');
+            const footer = document.getElementById('main-footer');
+            const aiWidget = document.getElementById('ai-tutor-widget');
+            
+            // Show AI Widget by default on all pages except auth/admin, if user is logged in
+            if(aiWidget) aiWidget.classList.add('hidden'); 
+
+            if (route === 'admin') {
+                if(!currentUser || currentUser.role !== 'admin') {
+                    showToast("Unauthorized Access");
+                    router('home');
+                    return;
+                }
+                nav.classList.add('hidden');
+                footer.classList.add('hidden');
+                contentDiv.innerHTML = document.getElementById('tpl-admin').innerHTML;
+                renderAdmin('dashboard');
+                return;
+            } else {
+                nav.classList.remove('hidden');
+                footer.classList.remove('hidden');
+                // Show AI widget for non-admin routes
+                if(aiWidget) aiWidget.classList.remove('hidden');
+            }
+
+            // Route Rendering
+            if (route === 'course-detail') {
+                contentDiv.innerHTML = document.getElementById('tpl-course-detail').innerHTML;
+                renderCourseDetail(param);
+            } else if (route === 'profile') {
+                contentDiv.innerHTML = document.getElementById('tpl-profile').innerHTML;
+                renderProfile();
+            } else if (route === 'signup') {
+                contentDiv.innerHTML = document.getElementById('tpl-signup').innerHTML;
+            } else if (route === 'login') {
+                contentDiv.innerHTML = document.getElementById('tpl-login').innerHTML;
+            } else {
+                const tplId = `tpl-${route}`;
+                const tpl = document.getElementById(tplId);
+                contentDiv.innerHTML = tpl ? tpl.innerHTML : document.getElementById('tpl-home').innerHTML;
+            }
+
+            // Initializers
+            if (route === 'home') initHome();
+            if (route === 'courses') renderCourses(courses);
+            if (route === 'prayer') initPrayerClock();
+            if (route === 'resources') { currentFolderId = null; renderUserResources(); }
+            if (route === 'profile') renderProfile();
+            
+            lucide.createIcons();
+            updateAuthUI();
+        }
+
+        // --- AI FEATURES ---
+
+        // 1. Zest AI Tutor
+        function toggleAIChat() {
+            const window = document.getElementById('ai-chat-window');
+            window.classList.toggle('hidden');
+            if (!window.classList.contains('hidden')) {
+                // Small animation delay to allow display:block to apply
+                setTimeout(() => {
+                    window.classList.remove('translate-y-10', 'opacity-0');
+                }, 10);
+            } else {
+                window.classList.add('translate-y-10', 'opacity-0');
+            }
+        }
+
+        async function handleAIChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('ai-chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Add User Message
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            // Add Typing Indicator
+            const typingId = addTypingIndicator();
+
+            // Call Gemini
+            const systemPrompt = "You are Zest AI, a polite and knowledgeable Islamic tutor for the ZestIslam educational platform. Answer questions based on the Quran and Sunnah. Be concise, helpful, and respectful. Use markdown for formatting.";
+            const response = await callGeminiAPI(message, systemPrompt);
+
+            // Remove typing indicator and add AI response
+            removeChatMessage(typingId);
+            addChatMessage(marked.parse(response), 'ai');
+        }
+
+        function addChatMessage(text, sender) {
+            const container = document.getElementById('ai-chat-messages');
+            const div = document.createElement('div');
+            div.className = `chat-bubble ${sender}`;
+            div.innerHTML = text; // Text can contain HTML from marked
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return div.id = 'msg-' + Date.now();
+        }
+
+        function addTypingIndicator() {
+            const container = document.getElementById('ai-chat-messages');
+            const div = document.createElement('div');
+            div.id = 'typing-' + Date.now();
+            div.className = 'chat-bubble ai';
+            div.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return div.id;
+        }
+
+        function removeChatMessage(id) {
+            const el = document.getElementById(id);
+            if(el) el.remove();
+        }
+
+        // 2. Admin AI Curriculum Generator (Refined)
+        async function generateAICurriculum() {
+            const title = document.getElementById('course-title').value;
+            const level = document.getElementById('course-level').value;
+            
+            if(!title) {
+                showToast("Please enter a Course Title first");
+                return;
+            }
+
+            const btn = document.getElementById('ai-generate-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Generating...`;
+            lucide.createIcons();
+
+            const prompt = `Create a structured course curriculum for an Islamic course titled "${title}" (Level: ${level || 'Beginner'}). 
+            The curriculum should have 2-4 modules, and each module should have 2-3 lessons.`;
+
+            // Define Schema for Validation
+            const curriculumSchema = {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        title: { type: "STRING" },
+                        lessons: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    title: { type: "STRING" }
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await callGeminiAPI(prompt, "", curriculumSchema);
+                // Gemini returns JSON directly with the Schema
+                const modules = JSON.parse(response);
+
+                // Clear existing
+                document.getElementById('module-list').innerHTML = '';
+                
+                // Populate
+                if (Array.isArray(modules)) {
+                    modules.forEach(m => {
+                        // Fix for TypeError: check if m.lessons exists
+                        const rawLessons = m.lessons || []; 
+                        const lessons = rawLessons.map(l => ({ title: l.title, file: '' }));
+                        addModuleField(m.title, lessons);
+                    });
+                } else {
+                    console.error("AI Response format invalid:", modules);
+                    showToast("Received invalid format from AI.");
+                }
+                
+                showToast("Curriculum Generated Successfully! ✨");
+            } catch (e) {
+                console.error(e);
+                showToast("Failed to generate curriculum. Try again.");
+            } finally {
+                btn.innerHTML = originalText;
+                lucide.createIcons();
+            }
+        }
+
+        // --- PUBLIC VIEWS LOGIC ---
+        function initHome() {
+            const text = document.getElementById('hadith-text');
+            if(text) {
+                text.textContent = "\"The best among you is the one who learns the Quran and teaches it.\"";
+                document.getElementById('hadith-narrator').textContent = "— Sahih Al-Bukhari";
+            }
+        }
+
+        function renderCourses(list) {
+            const grid = document.getElementById('course-grid');
+            if(!grid) return;
+            grid.innerHTML = '';
+            list.forEach(c => {
+                grid.innerHTML += `
+                    <div class="group bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden hover-lift flex flex-col cursor-pointer" onclick="router('course-detail', ${c.id})">
+                        <div class="h-48 relative overflow-hidden">
+                            <img src="${c.image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition"></div>
+                            <span class="absolute top-3 right-3 bg-white/95 backdrop-blur px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wide text-emerald-800 shadow-sm">${c.category}</span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <h3 class="font-bold text-xl mb-1 text-slate-900 group-hover:text-emerald-700 transition">${c.title}</h3>
+                            <p class="text-sm text-slate-500 mb-4 font-medium">By ${c.instructor}</p>
+                            <div class="mt-auto pt-4 border-t border-slate-50 flex justify-between items-center">
+                                <span class="text-xs text-slate-400 font-medium flex items-center"><i data-lucide="users" class="w-3.5 h-3.5 mr-1.5"></i> ${c.students}</span>
+                                <span class="text-emerald-600 font-bold text-sm flex items-center group-hover:translate-x-1 transition">View Details <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function renderCourseDetail(id) {
+            const c = courses.find(x => x.id === id);
+            if(!c) return;
+
+            document.getElementById('detail-title').innerText = c.title;
+            document.getElementById('detail-category').innerText = c.category;
+            document.getElementById('detail-instructor').innerText = c.instructor;
+            document.getElementById('detail-level').innerText = c.level;
+            document.getElementById('detail-duration').innerText = c.duration;
+            document.getElementById('detail-bg-img').src = c.image;
+
+            const actionContainer = document.getElementById('detail-actions');
+            const isEnrolled = currentUser && currentUser.enrolled.includes(c.id);
+            
+            if(isEnrolled) {
+                actionContainer.innerHTML = `<button class="bg-emerald-500 text-white px-8 py-4 rounded-xl font-bold shadow-lg shadow-emerald-500/30 flex items-center gap-2"><i data-lucide="play-circle"></i> Continue Learning</button>`;
+            } else {
+                actionContainer.innerHTML = `<button onclick="enroll(${c.id})" class="bg-gold-500 hover:bg-gold-400 text-slate-900 px-8 py-4 rounded-xl font-bold shadow-lg shadow-gold-500/20 transition transform hover:-translate-y-1">Enroll Now</button>`;
+            }
+
+            const syllabusDiv = document.getElementById('course-syllabus');
+            if(c.modules && c.modules.length > 0) {
+                syllabusDiv.innerHTML = c.modules.map((mod, i) => `
+                    <div class="mb-6">
+                        <h4 class="font-bold text-slate-800 text-lg mb-3 flex items-center"><span class="bg-slate-100 text-slate-500 text-sm px-2 py-1 rounded mr-3">Module ${i+1}</span> ${mod.title}</h4>
+                        <div class="space-y-2 pl-4 border-l-2 border-slate-100">
+                            ${mod.lessons && mod.lessons.length > 0 ? mod.lessons.map(lesson => {
+                                // Determine type for icon/player
+                                let type = 'PDF';
+                                if (lesson.file.includes('.mp4') || lesson.file.includes('video')) type = 'Video';
+                                else if (lesson.file.includes('.mp3') || lesson.file.includes('audio')) type = 'Audio';
+                                
+                                return `
+                                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg hover:bg-white border border-transparent hover:border-emerald-100 hover:shadow-sm transition group">
+                                    <div class="flex items-center flex-1 cursor-pointer" onclick="${isEnrolled && lesson.file ? `openResourceViewer({title: '${lesson.title.replace(/'/g, "\\'")}', type: '${type}', desc: 'Course Lesson'})` : ''}">
+                                        <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-emerald-500 border border-emerald-100 mr-3">
+                                            <i data-lucide="${type === 'Video' ? 'play-circle' : type === 'Audio' ? 'headphones' : 'file-text'}" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium text-slate-700 group-hover:text-emerald-700 transition">${lesson.title}</p>
+                                            ${lesson.file ? `<span class="text-xs text-slate-400 flex items-center mt-0.5"><i data-lucide="file-check" class="w-3 h-3 mr-1"></i> ${type} Lesson</span>` : ''}
+                                        </div>
+                                    </div>
+                                    
+                                    ${isEnrolled && lesson.file ? 
+                                        `<div class="flex items-center gap-2">
+                                            <button onclick="downloadResourceItem('${lesson.file}')" class="text-slate-400 hover:text-emerald-600 p-2 rounded-full hover:bg-emerald-50 transition" title="Download">
+                                                <i data-lucide="download" class="w-4 h-4"></i>
+                                            </button>
+                                        </div>` 
+                                        : `<i data-lucide="lock" class="w-4 h-4 text-slate-300"></i>`
+                                    }
+                                </div>
+                            `}).join('') : '<p class="text-sm text-slate-400 italic pl-2">No lessons added yet.</p>'}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                syllabusDiv.innerHTML = `<p class="text-slate-400 italic">Curriculum being updated...</p>`;
+            }
+            lucide.createIcons();
+        }
+
+        // --- RESOURCE VIEWER (IN-APP) ---
+        function openResourceViewer(resource) {
+            const modal = document.getElementById('resource-viewer-modal');
+            const title = document.getElementById('viewer-title');
+            const content = document.getElementById('viewer-content');
+            const downloadBtn = document.getElementById('viewer-download-btn');
+            
+            // Set Title & Download Action
+            title.innerHTML = `<i data-lucide="file-text" class="w-5 h-5 text-emerald-400"></i> ${resource.title}`;
+            downloadBtn.onclick = () => downloadResourceItem(resource.title);
+            
+            // Toggle Play State Helper
+            window.togglePlay = (btn) => {
+                const icon = btn.querySelector('i');
+                const isPlaying = btn.classList.contains('playing');
+                const bar = btn.parentElement.parentElement.querySelector('.progress-bar-fill');
+                
+                if (isPlaying) {
+                    btn.classList.remove('playing');
+                    if(icon) icon.setAttribute('data-lucide', 'play');
+                    if(bar) bar.style.animationPlayState = 'paused';
+                } else {
+                    btn.classList.add('playing');
+                    if(icon) icon.setAttribute('data-lucide', 'pause');
+                    if(bar) bar.style.animationPlayState = 'running';
+                }
+                lucide.createIcons();
+            };
+
+            // Generate Content based on Type
+            if (resource.type === 'PDF') {
+                content.innerHTML = `
+                    <div class="bg-white p-8 rounded-lg text-center max-w-lg w-full shadow-lg border border-slate-100">
+                        <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="file-text" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">${resource.title}</h3>
+                        <p class="text-slate-500 mb-6">This is a placeholder for the PDF Viewer. In a real app, the PDF would render here.</p>
+                        <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-slate-300 w-2/3"></div>
+                        </div>
+                    </div>
+                `;
+            } else if (resource.type === 'Video' || resource.type === 'Audio') {
+                const icon = resource.type === 'Video' ? 'video' : 'headphones';
+                const color = resource.type === 'Video' ? 'text-purple-500 bg-purple-100' : 'text-blue-500 bg-blue-100';
+                
+                content.innerHTML = `
+                    <div class="bg-slate-900 w-full h-full flex items-center justify-center rounded-lg relative overflow-hidden group shadow-2xl">
+                        <!-- Player Controls Overlay -->
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-white/50 z-10 pointer-events-none">
+                            <div class="w-20 h-20 ${color} rounded-full flex items-center justify-center mb-4 shadow-lg pointer-events-auto cursor-pointer hover:scale-110 transition transform active:scale-95" onclick="togglePlay(this)">
+                                <i data-lucide="play" class="w-8 h-8 text-slate-900 ml-1"></i>
+                            </div>
+                            <p class="text-sm font-medium text-slate-400">${resource.type} Player Simulation</p>
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="absolute bottom-0 w-full bg-gradient-to-t from-black/90 to-transparent p-6 text-white z-20">
+                            <h3 class="font-bold text-lg mb-3">${resource.title}</h3>
+                            <div class="h-1.5 bg-white/20 rounded-full overflow-hidden cursor-pointer hover:h-2 transition-all">
+                                <div class="progress-bar-fill w-0 h-full bg-emerald-500" style="width: 35%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs mt-2 text-slate-400 font-mono">
+                                <span>04:20</span>
+                                <span>12:45</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `<div class="text-center text-slate-500">Content not available</div>`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeResourceViewer() {
+            const modal = document.getElementById('resource-viewer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('viewer-content').innerHTML = ''; 
+        }
+
+        // --- NEW FOLDER MODAL LOGIC ---
+        function openFolderModal(folderId = null) {
+            document.getElementById('folder-modal').classList.remove('hidden');
+            document.getElementById('folder-modal').classList.add('flex');
+            
+            const titleEl = document.getElementById('folder-modal-title');
+            const nameEl = document.getElementById('folder-name');
+            const idEl = document.getElementById('folder-id');
+            const previewEl = document.getElementById('folder-upload-preview');
+            
+            // Clear previous state
+            document.getElementById('folder-files-input').value = "";
+            previewEl.innerHTML = "";
+            tempFolderFiles = [];
+
+            if (folderId) {
+                const folder = resources.find(r => r.id === folderId);
+                titleEl.innerText = "Edit Folder";
+                nameEl.value = folder.title;
+                idEl.value = folderId;
+            } else {
+                titleEl.innerText = "Create New Folder";
+                nameEl.value = "";
+                idEl.value = "";
+            }
+        }
+
+        function closeFolderModal() {
+            document.getElementById('folder-modal').classList.add('hidden');
+            document.getElementById('folder-modal').classList.remove('flex');
+        }
+
+        function handleFolderFileSelect(input) {
+            const files = Array.from(input.files);
+            const container = document.getElementById('folder-upload-preview');
+            
+            files.forEach(file => {
+                const fileObj = {
+                    file: file,
+                    id: 'new-' + Date.now() + Math.random().toString(36).substr(2, 5)
+                };
+                tempFolderFiles.push(fileObj);
+
+                // Enhanced Form for Each File
+                const div = document.createElement('div');
+                div.className = "bg-slate-50 p-3 rounded-lg border border-slate-200 mb-2 flex gap-3 items-start";
+                div.id = `preview-${fileObj.id}`;
+                div.innerHTML = `
+                    <div class="bg-emerald-100 p-2 rounded text-emerald-600 mt-1"><i data-lucide="file" class="w-4 h-4"></i></div>
+                    <div class="flex-1 space-y-2">
+                        <input type="text" value="${file.name}" class="file-title-input w-full bg-white border border-slate-200 rounded px-2 py-1 text-sm focus:border-emerald-500 outline-none" placeholder="Resource Title">
+                        <div class="flex gap-2">
+                            <input type="text" class="file-desc-input w-2/3 bg-white border border-slate-200 rounded px-2 py-1 text-xs focus:border-emerald-500 outline-none" placeholder="Description (optional)">
+                            <select class="file-type-input w-1/3 bg-white border border-slate-200 rounded px-2 py-1 text-xs outline-none">
+                                <option value="PDF" ${file.type.includes('pdf') ? 'selected' : ''}>PDF</option>
+                                <option value="Video" ${file.type.includes('video') ? 'selected' : ''}>Video</option>
+                                <option value="Audio" ${file.type.includes('audio') ? 'selected' : ''}>Audio</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" onclick="removeFolderFile('${fileObj.id}')" class="text-slate-400 hover:text-red-500 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function removeFolderFile(id) {
+            tempFolderFiles = tempFolderFiles.filter(f => f.id !== id);
+            document.getElementById(`preview-${id}`).remove();
+        }
+
+        function handleSaveFolder(e) {
+            e.preventDefault();
+            const id = document.getElementById('folder-id').value;
+            const name = document.getElementById('folder-name').value;
+            
+            let folderId = id ? parseInt(id) : Date.now();
+
+            if (id) {
+                // Update Existing Folder
+                const idx = resources.findIndex(r => r.id == id);
+                if (idx > -1) resources[idx].title = name;
+                showToast("Folder Updated");
+            } else {
+                // Create New Folder
+                resources.push({
+                    id: folderId,
+                    title: name,
+                    type: 'folder',
+                    parentId: null
+                });
+                showToast("Folder Created");
+            }
+
+            // Process Batch Uploads with Custom Metadata
+            tempFolderFiles.forEach(fObj => {
+                const container = document.getElementById(`preview-${fObj.id}`);
+                const title = container.querySelector('.file-title-input').value || fObj.file.name;
+                const desc = container.querySelector('.file-desc-input').value || `Uploaded to ${name}`;
+                const type = container.querySelector('.file-type-input').value;
+                
+                resources.push({
+                    id: Date.now() + Math.random(),
+                    title: title,
+                    type: type,
+                    desc: desc + (fObj.file ? ` (File: ${fObj.file.name})` : ''),
+                    parentId: folderId
+                });
+            });
+
+            if (tempFolderFiles.length > 0) showToast(`${tempFolderFiles.length} Resources Added`);
+            
+            closeFolderModal();
+            renderAdminResources();
+        }
+
+        // Modified createFolder to use modal
+        function createFolder() {
+            openFolderModal();
+        }
+
+        // --- USER RESOURCES & FOLDERS ---
+        function openFolder(folderId) {
+            currentFolderId = folderId;
+            renderUserResources();
+        }
+
+        function navigateUp() {
+            if (currentFolderId === null) return;
+            const currentFolder = resources.find(r => r.id === currentFolderId);
+            if (currentFolder) {
+                currentFolderId = currentFolder.parentId;
+                renderUserResources();
+            }
+        }
+
+        function renderUserResources() {
+            const grid = document.getElementById('user-resources-grid');
+            const breadcrumbs = document.getElementById('resource-breadcrumbs');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            
+            // Build Breadcrumbs
+            let crumbs = `<button onclick="openFolder(null)" class="hover:text-emerald-600 font-medium ${currentFolderId === null ? 'text-slate-900' : ''}">Library</button>`;
+            
+            if (currentFolderId !== null) {
+                const current = resources.find(r => r.id === currentFolderId);
+                if(current) {
+                    if(current.parentId) {
+                        crumbs += ` <span class="text-slate-300 mx-1">/</span> <button onclick="openFolder(${current.parentId})" class="hover:text-emerald-600">...</button>`;
+                    }
+                    crumbs += ` <span class="text-slate-300 mx-1">/</span> <span class="text-emerald-600 font-bold">${current.title}</span>`;
+                }
+            }
+            breadcrumbs.innerHTML = crumbs;
+
+            const items = resources.filter(r => r.parentId === currentFolderId);
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">This folder is empty.</div>`;
+                return;
+            }
+
+            items.forEach(r => {
+                if (r.type === 'folder') {
+                    grid.innerHTML += `
+                        <div onclick="openFolder(${r.id})" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-emerald-200 transition cursor-pointer group flex flex-col justify-between h-40">
+                            <div class="bg-emerald-50 text-emerald-600 w-12 h-12 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition">
+                                <i data-lucide="folder" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-lg group-hover:text-emerald-700 transition truncate">${r.title}</h3>
+                                <p class="text-xs text-slate-400 font-medium mt-1">Folder</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    let icon = 'file-text';
+                    let colorClass = 'bg-slate-100 text-slate-600';
+                    if(r.type === 'Audio') { icon = 'headphones'; colorClass = 'bg-blue-50 text-blue-600'; }
+                    if(r.type === 'Video') { icon = 'video'; colorClass = 'bg-purple-50 text-purple-600'; }
+                    if(r.type === 'PDF') { icon = 'file-text'; colorClass = 'bg-red-50 text-red-600'; }
+
+                    grid.innerHTML += `
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition group">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="${colorClass} p-3 rounded-xl"><i data-lucide="${icon}"></i></div>
+                                <button onclick="downloadResourceItem('${r.title}')" class="text-slate-300 hover:text-emerald-600 transition" title="Download"><i data-lucide="download" class="w-5 h-5"></i></button>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-1 group-hover:text-emerald-700 transition truncate">${r.title}</h3>
+                            <p class="text-sm text-slate-500 mb-4 h-10 overflow-hidden text-ellipsis">${r.desc || 'No description'}</p>
+                            <button onclick='openResourceViewer(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="w-full py-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm font-bold hover:bg-slate-50 transition">Access Material</button>
+                        </div>
+                    `;
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function downloadResourceItem(title) {
+            showToast(`Downloading: ${title}`);
+            setTimeout(() => showToast("Download Complete"), 1500);
+        }
+
+        // --- AUTH ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const u = users.find(x => x.email === email);
+            if(u) {
+                if(u.blocked) { showToast("Account is blocked"); return; }
+                currentUser = u;
+                showToast(`Welcome ${u.name}`);
+                router(u.role === 'admin' ? 'admin' : 'profile'); // Fixed logic
+            } else {
+                showToast("User not found");
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            
+            if(users.find(u => u.email === email)) {
+                showToast("Email already exists");
+                return;
+            }
+
+            const newUser = {
+                id: users.length + 1,
+                name: name,
+                email: email,
+                role: 'student',
+                blocked: false,
+                image: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=10b981&color=fff`,
+                enrolled: []
+            };
+            
+            users.push(newUser);
+            currentUser = newUser;
+            showToast("Account created successfully!");
+            router('profile');
+        }
+
+        function updateAuthUI() {
+            const desk = document.getElementById('auth-container-desktop');
+            const mob = document.getElementById('auth-container-mobile');
+            if(!desk) return;
+
+            if(currentUser) {
+                const btn = `<button onclick="router('${currentUser.role === 'admin' ? 'admin' : 'profile'}')" class="flex items-center gap-2 pl-1 pr-4 py-1 bg-slate-100 hover:bg-slate-200 rounded-full transition"><img src="${currentUser.image}" class="w-8 h-8 rounded-full border border-white"> <span class="text-sm font-bold text-slate-700">${currentUser.name}</span></button>`;
+                desk.innerHTML = btn;
+                mob.innerHTML = `<button onclick="handleLogout()" class="block w-full text-center px-4 py-3 bg-red-50 text-red-600 rounded-lg font-bold">Sign Out</button>`;
+            } else {
+                desk.innerHTML = `<button onclick="router('login')" class="bg-slate-900 text-white px-6 py-2.5 rounded-full font-medium hover:bg-slate-800 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">Sign In</button>`;
+                mob.innerHTML = `<button onclick="router('login')" class="block w-full text-center px-4 py-3 bg-emerald-600 text-white rounded-lg font-bold shadow-md">Sign In</button>`;
+            }
+        }
+
+        function handleLogout() { currentUser = null; router('home'); showToast("Logged Out"); }
+        function enroll(id) {
+            if(!currentUser) { router('login'); return; }
+            if(!currentUser.enrolled.includes(id)) { currentUser.enrolled.push(id); showToast("Enrolled Successfully"); renderCourseDetail(id); }
+        }
+
+        // --- PROFILE LOGIC ---
+        function renderProfile() {
+            if(!currentUser) return;
+            document.getElementById('profile-name').innerText = currentUser.name;
+            document.getElementById('profile-email').innerText = currentUser.email;
+            document.getElementById('profile-img').src = currentUser.image;
+            document.getElementById('profile-role').innerText = currentUser.role.toUpperCase();
+
+            const list = document.getElementById('enrolled-list');
+            list.innerHTML = '';
+            
+            const myCourses = courses.filter(c => currentUser.enrolled.includes(c.id));
+            
+            if(myCourses.length === 0) {
+                list.innerHTML = `<p class="text-gray-500">No active enrollments.</p>`;
+                return;
+            }
+
+            myCourses.forEach(c => {
+                list.innerHTML += `
+                    <div class="flex items-center gap-4 p-4 border rounded-xl bg-white shadow-sm">
+                        <img src="${c.image}" class="w-16 h-16 rounded-lg object-cover">
+                        <div>
+                            <h4 class="font-bold text-slate-900">${c.title}</h4>
+                            <div class="w-32 bg-gray-200 rounded-full h-1.5 mt-2">
+                                <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 35%"></div>
+                            </div>
+                            <span class="text-xs text-slate-500 mt-1 block">35% Complete</span>
+                        </div>
+                        <button onclick="router('course-detail', ${c.id})" class="ml-auto text-emerald-600 text-sm font-bold bg-emerald-50 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition">Resume</button>
+                    </div>
+                `;
+            });
+        }
+
+        // --- ADMIN PANEL ---
+        function renderAdmin(tab) {
+            document.getElementById('stat-students').innerText = users.filter(u => u.role === 'student').length;
+            document.getElementById('stat-courses').innerText = courses.length;
+            document.getElementById('stat-resources').innerText = resources.length;
+
+            if(tab === 'dashboard') {
+                new Chart(document.getElementById('chart-growth'), {
+                    type: 'line',
+                    data: { labels: ['Jan','Feb','Mar','Apr','May'], datasets: [{ label:'Students', data:[50,80,150,220,340], borderColor:'#10b981', tension:0.4 }] }
+                });
+                new Chart(document.getElementById('chart-categories'), {
+                    type: 'doughnut',
+                    data: { labels: ['Quran','Fiqh','History'], datasets: [{ data:[40,25,35], backgroundColor:['#10b981','#f59e0b','#3b82f6'] }] }
+                });
+            }
+            switchAdminTab(tab);
+        }
+
+        function switchAdminTab(tab) {
+            ['dashboard','users','courses','resources'].forEach(t => {
+                document.getElementById(`admin-view-${t}`).classList.add('hidden');
+                const btn = document.querySelector(`button[data-tab="${t}"]`);
+                if(btn) {
+                    if(t===tab) btn.classList.replace('text-slate-300', 'text-white');
+                    else btn.classList.replace('text-white', 'text-slate-300');
+                    if(t===tab) btn.classList.add('bg-slate-800'); else btn.classList.remove('bg-slate-800');
+                }
+            });
+            document.getElementById(`admin-view-${tab}`).classList.remove('hidden');
+            if(tab === 'courses') renderAdminCourses();
+            if(tab === 'resources') renderAdminResources();
+            if(tab === 'users') renderAdminUsers();
+        }
+
+        // Admin: Courses
+        function renderAdminCourses() {
+            const tbody = document.getElementById('admin-course-list');
+            tbody.innerHTML = courses.map(c => `
+                <tr class="hover:bg-slate-50 border-b border-slate-100 transition">
+                    <td class="p-4 font-bold text-slate-800">${c.title}</td>
+                    <td class="p-4 text-slate-500">${c.instructor}</td>
+                    <td class="p-4"><span class="bg-slate-100 px-2 py-1 rounded text-xs font-bold text-slate-600">${c.modules ? c.modules.length : 0} Modules</span></td>
+                    <td class="p-4 text-right"><button onclick="editCourse(${c.id})" class="text-emerald-600 hover:bg-emerald-50 p-2 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button></td>
+                </tr>`).join('');
+            lucide.createIcons();
+        }
+
+        // Admin: Modal Logic
+        function openCourseModal() { document.getElementById('course-modal').classList.remove('hidden'); document.getElementById('course-modal').classList.add('flex'); document.querySelector('#course-modal form').reset(); document.getElementById('module-list').innerHTML = ''; }
+        function closeCourseModal() { document.getElementById('course-modal').classList.add('hidden'); document.getElementById('course-modal').classList.remove('flex'); }
+
+        // --- NEW MODULE & LESSON LOGIC ---
+        
+        function addModuleField(title = "", lessons = []) {
+            const moduleId = 'mod-' + Date.now() + Math.random().toString(36).substr(2, 5);
+            const div = document.createElement('div');
+            div.id = moduleId;
+            div.className = "bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4 module-container";
+            div.innerHTML = `
+                <div class="flex justify-between items-center mb-3">
+                    <input type="text" class="module-title-input font-bold bg-transparent border-b border-slate-300 focus:border-emerald-500 outline-none text-slate-700 w-full mr-4 pb-1 placeholder-slate-400" value="${title}" placeholder="Module Title (e.g. Week 1: Introduction)">
+                    <button type="button" onclick="document.getElementById('${moduleId}').remove()" class="text-red-400 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+                <div class="space-y-2 pl-2 border-l-2 border-slate-200" id="lessons-${moduleId}"></div>
+                <button type="button" onclick="addLessonField('${moduleId}')" class="mt-3 text-xs flex items-center text-emerald-600 font-bold hover:text-emerald-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg hover:border-emerald-300 transition">
+                    <i data-lucide="plus" class="w-3 h-3 mr-1"></i> Add Lesson
+                </button>
+            `;
+            document.getElementById('module-list').appendChild(div);
+            lessons.forEach(l => addLessonField(moduleId, l.title, l.file));
+            lucide.createIcons();
+        }
+
+        function addLessonField(moduleId, title="", file="") {
+            const lessonId = 'less-' + Date.now() + Math.random().toString(36).substr(2, 5);
+            const container = document.getElementById(`lessons-${moduleId}`);
+            const div = document.createElement('div');
+            div.id = lessonId;
+            div.className = "flex gap-2 items-center lesson-row group";
+            div.innerHTML = `
+                <input type="text" class="lesson-title-input input-field py-1.5 px-3 text-sm flex-1 bg-white" value="${title}" placeholder="Lesson Title">
+                <input type="file" id="file-${lessonId}" class="hidden" onchange="updateLessonFile(this, '${lessonId}')">
+                <button type="button" onclick="document.getElementById('file-${lessonId}').click()" 
+                    class="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-md border ${file ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-white text-slate-500 border-slate-200 hover:border-emerald-400'} transition" id="btn-${lessonId}" title="${file || 'Upload File'}">
+                    <i data-lucide="${file ? 'file-check' : 'upload-cloud'}" class="w-3 h-3"></i>
+                    <span id="text-${lessonId}" class="max-w-[80px] truncate hidden sm:inline">${file ? 'File Added' : 'Upload'}</span>
+                </button>
+                <input type="hidden" class="lesson-file-input" value="${file}" id="val-${lessonId}">
+                <button type="button" onclick="document.getElementById('${lessonId}').remove()" class="text-slate-300 hover:text-red-500 p-1"><i data-lucide="x" class="w-3 h-3"></i></button>
+            `;
+            container.appendChild(div);
+            lucide.createIcons();
+        }
+
+        function updateLessonFile(input, id) {
+            if(input.files && input.files[0]) {
+                const name = input.files[0].name;
+                document.getElementById(`text-${id}`).innerText = "File Added";
+                document.getElementById(`val-${id}`).value = name;
+                const btn = document.getElementById(`btn-${id}`);
+                btn.className = "text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-md border bg-emerald-100 text-emerald-700 border-emerald-200 transition";
+                const icon = btn.querySelector('i');
+                if(icon) { icon.setAttribute('data-lucide', 'file-check'); lucide.createIcons(); }
+            }
+        }
+
+        function editCourse(id) {
+            const c = courses.find(x => x.id === id);
+            openCourseModal();
+            document.getElementById('course-id').value = c.id;
+            document.getElementById('course-title').value = c.title;
+            document.getElementById('course-category').value = c.category;
+            document.getElementById('course-level').value = c.level;
+            document.getElementById('course-instructor').value = c.instructor;
+            document.getElementById('course-image').value = c.image;
+            if(c.modules) {
+                c.modules.forEach(m => {
+                    if (typeof m === 'string') addModuleField(m, []);
+                    else addModuleField(m.title, m.lessons);
+                });
+            }
+        }
+
+        function handleSaveCourse(e) {
+            e.preventDefault();
+            const id = document.getElementById('course-id').value;
+            const moduleContainers = document.querySelectorAll('.module-container');
+            const newModules = Array.from(moduleContainers).map(modDiv => {
+                const title = modDiv.querySelector('.module-title-input').value;
+                const lessonRows = modDiv.querySelectorAll('.lesson-row');
+                const lessons = Array.from(lessonRows).map(row => ({
+                    title: row.querySelector('.lesson-title-input').value,
+                    file: row.querySelector('.lesson-file-input').value
+                })).filter(l => l.title);
+                return { title, lessons };
+            }).filter(m => m.title);
+
+            const courseData = {
+                title: document.getElementById('course-title').value,
+                category: document.getElementById('course-category').value,
+                level: document.getElementById('course-level').value,
+                instructor: document.getElementById('course-instructor').value,
+                image: document.getElementById('course-image').value,
+                modules: newModules
+            };
+
+            if(id) {
+                const idx = courses.findIndex(c => c.id == id);
+                courses[idx] = { ...courses[idx], ...courseData };
+            } else {
+                courses.push({ id: courses.length + 1, students: 0, duration: '4 Weeks', ...courseData });
+            }
+            closeCourseModal(); renderAdminCourses(); showToast("Course Saved");
+        }
+
+        // Admin: Resources
+        function renderAdminResources() {
+            document.getElementById('admin-resource-list').innerHTML = resources.map(r => `
+                <tr class="hover:bg-slate-50 border-b border-slate-100 transition">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-slate-100 p-2 rounded-lg text-slate-500">
+                                <i data-lucide="${r.type === 'folder' ? 'folder' : 'file'}" class="w-4 h-4"></i>
+                            </div>
+                            <span class="font-bold text-slate-800">${r.title}</span>
+                        </div>
+                    </td>
+                    <td class="p-4"><span class="bg-slate-100 px-2 py-1 rounded text-xs font-bold text-slate-600">${r.type}</span></td>
+                    <td class="p-4 text-sm text-slate-500">${r.parentId ? (resources.find(p=>p.id===r.parentId)?.title || 'Unknown') : '/ (Root)'}</td>
+                    <td class="p-4 text-right flex justify-end gap-2">
+                        <button onclick="editResource(${r.id})" class="text-blue-500 hover:bg-blue-50 p-2 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                        <button onclick="deleteResource(${r.id})" class="text-red-400 hover:bg-red-50 p-2 rounded-lg"><i data-lucide="trash" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>`).join('');
+            lucide.createIcons();
+        }
+        function openResourceModal() { 
+            document.getElementById('resource-modal').classList.remove('hidden'); 
+            document.getElementById('resource-modal').classList.add('flex'); 
+            document.getElementById('resource-modal-title').innerText = "Upload Resource";
+            document.getElementById('file-upload-text').innerText = "Click to browse or drag file here"; 
+            document.getElementById('resource-id').value = ""; // Clear ID for new
+            
+            // Populate Folder Select
+            const select = document.getElementById('resource-parent');
+            select.innerHTML = `<option value="root">/ (Root)</option>`;
+            resources.filter(r => r.type === 'folder').forEach(f => {
+                select.innerHTML += `<option value="${f.id}">/ ${f.title}</option>`;
+            });
+            document.querySelector('#resource-modal form').reset();
+        }
+        function closeResourceModal() { document.getElementById('resource-modal').classList.add('hidden'); document.getElementById('resource-modal').classList.remove('flex'); tempFile = null; document.querySelector('#resource-modal form').reset(); }
+        
+        function triggerFileUpload() { document.getElementById('file-input').click(); }
+        function handleFileSelect(input) {
+            if(input.files && input.files[0]) {
+                tempFile = input.files[0];
+                document.getElementById('file-upload-text').innerText = `Selected: ${tempFile.name}`;
+            }
+        }
+        function handleSaveResource(e) {
+            e.preventDefault();
+            const id = document.getElementById('resource-id').value;
+            const title = document.getElementById('resource-title').value;
+            const type = document.getElementById('resource-type').value;
+            const desc = document.getElementById('resource-desc').value;
+            const parentVal = document.getElementById('resource-parent').value;
+            const parentId = parentVal === 'root' ? null : parseInt(parentVal);
+
+            if(id) {
+                // Update
+                const idx = resources.findIndex(r => r.id == id);
+                if(idx > -1) {
+                    resources[idx] = { 
+                        ...resources[idx], 
+                        title, 
+                        type, 
+                        desc: desc + (tempFile ? ` (File: ${tempFile.name})` : ''), 
+                        parentId 
+                    };
+                    showToast("Resource Updated");
+                }
+            } else {
+                // Create
+                resources.push({
+                    id: resources.length + 1000, // simple ID gen
+                    title: title,
+                    type: type,
+                    desc: desc + (tempFile ? ` (File: ${tempFile.name})` : ''),
+                    parentId: parentId
+                });
+                showToast("Resource Uploaded");
+            }
+            
+            closeResourceModal(); renderAdminResources(); 
+        }
+
+        function editResource(id) {
+            const r = resources.find(x => x.id === id);
+            if(!r) return;
+            
+            if (r.type === 'folder') {
+                openFolderModal(id);
+            } else {
+                openResourceModal(); // Resets form & populates folders
+                
+                document.getElementById('resource-modal-title').innerText = "Edit Resource";
+                document.getElementById('resource-id').value = r.id;
+                document.getElementById('resource-title').value = r.title;
+                document.getElementById('resource-type').value = r.type;
+                document.getElementById('resource-desc').value = r.desc || "";
+                document.getElementById('resource-parent').value = r.parentId || "root";
+                
+                document.getElementById('file-upload-text').innerText = "Upload new file to replace existing";
+            }
+        }
+
+        function deleteResource(id) {
+            const r = resources.find(x => x.id === id);
+            const msg = r.type === 'folder' ? "Delete this folder and all its contents?" : "Delete this resource?";
+            
+            if(confirm(msg)) {
+                // If folder, remove children too (simple implementation)
+                if (r.type === 'folder') {
+                    resources = resources.filter(item => item.parentId !== id);
+                }
+                resources = resources.filter(item => item.id !== id);
+                
+                renderAdminResources();
+                showToast("Deleted Successfully");
+            }
+        }
+
+        // Admin: Users
+        function renderAdminUsers() {
+            document.getElementById('admin-users-list').innerHTML = users.map(u => `
+                <tr class="hover:bg-slate-50 border-b border-slate-100 transition">
+                    <td class="p-4 font-bold text-slate-800">${u.name} <br> <span class="text-xs text-slate-400 font-normal">${u.email}</span></td>
+                    <td class="p-4 text-slate-500 capitalize">${u.role}</td>
+                    <td class="p-4"><span class="${u.blocked ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'} px-2 py-1 rounded text-xs font-bold">${u.blocked ? 'Blocked' : 'Active'}</span></td>
+                    <td class="p-4 text-right flex justify-end gap-2">
+                        <button onclick="editUser(${u.id})" class="text-blue-500 hover:bg-blue-50 p-2 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                        <button onclick="deleteUser(${u.id})" class="text-red-400 hover:bg-red-50 p-2 rounded-lg"><i data-lucide="trash" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>`).join('');
+            lucide.createIcons();
+        }
+
+        function deleteUser(id) {
+            if(confirm("Delete this user?")) {
+                users = users.filter(u => u.id !== id);
+                renderAdminUsers();
+                showToast("User Deleted");
+            }
+        }
+
+        function editUser(id) {
+            const u = users.find(x => x.id === id);
+            if(!u) return;
+            document.getElementById('user-modal').classList.remove('hidden');
+            document.getElementById('user-modal').classList.add('flex');
+            
+            document.getElementById('edit-user-id').value = u.id;
+            document.getElementById('edit-user-name').value = u.name;
+            document.getElementById('edit-user-email').value = u.email;
+            document.getElementById('edit-user-role').value = u.role;
+            document.getElementById('edit-user-blocked').checked = u.blocked;
+        }
+
+        function closeUserModal() {
+            document.getElementById('user-modal').classList.add('hidden');
+            document.getElementById('user-modal').classList.remove('flex');
+        }
+
+        function handleSaveUser(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('edit-user-id').value);
+            const idx = users.findIndex(u => u.id === id);
+            if(idx > -1) {
+                users[idx].name = document.getElementById('edit-user-name').value;
+                users[idx].email = document.getElementById('edit-user-email').value;
+                users[idx].role = document.getElementById('edit-user-role').value;
+                users[idx].blocked = document.getElementById('edit-user-blocked').checked;
+                showToast("User Updated");
+                closeUserModal();
+                renderAdminUsers();
+            }
+        }
+
+        // Utils
+        function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+        function showToast(msg) {
+            const t = document.getElementById('toast'); document.getElementById('toast-message').innerText = msg;
+            t.classList.remove('translate-x-full', 'opacity-0'); setTimeout(() => t.classList.add('translate-x-full', 'opacity-0'), 3000);
+        }
+        function initPrayerClock() {
+            const list = document.getElementById('prayer-list');
+            if(list) list.innerHTML = ['Fajr - 05:15 AM','Dhuhr - 01:15 PM','Asr - 04:45 PM','Maghrib - 07:23 PM','Isha - 09:00 PM'].map(t => `<div class="p-4 flex justify-between font-medium text-slate-700 hover:bg-slate-50"><span>${t.split(' - ')[0]}</span><span class="font-mono text-slate-500">${t.split(' - ')[1]}</span></div>`).join('');
+        }
+        function filterCourses(cat) {
+            document.querySelectorAll('.filter-btn').forEach(b => { 
+                if((cat==='all' && b.innerText==='All') || b.innerText.toLowerCase()===cat) { b.classList.add('bg-slate-900','text-white'); b.classList.remove('text-slate-500'); }
+                else { b.classList.remove('bg-slate-900','text-white'); b.classList.add('text-slate-500'); }
+            });
+            renderCourses(cat==='all' ? courses : courses.filter(c => c.category === cat));
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); router('home'); });
+    </script>
+</body>
+</html>
